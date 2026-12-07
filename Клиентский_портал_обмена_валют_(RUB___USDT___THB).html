@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Клиентский портал обмена валют — RUB / USDT / THB</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic containers */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8e6300;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Focus ring */
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --state-bar-primary: 3px solid var(--primary);
+      --state-bar-positive: 3px solid var(--positive);
+      --state-bar-warning: 3px solid var(--warning);
+      --state-bar-error: 3px solid var(--error);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      --key-value-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    /* Header bar */
+    .portal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--rule);
+      flex-wrap: wrap;
+    }
+    .header-lead {
+      display: grid;
+      gap: var(--space-xs);
+      max-width: 65ch;
+    }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Tags (24px pill in Carbon) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .tag-positive {
+      background-color: var(--positive-container);
+      color: var(--on-surface);
+    }
+    .tag-warning {
+      background-color: var(--warning-container);
+      color: var(--on-surface);
+    }
+    .tag-error {
+      background-color: var(--error-container);
+      color: var(--on-surface);
+    }
+
+    /* Rate Strip */
+    .rate-strip-wrap {
+      container-type: inline-size;
+    }
+    .rate-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    @container (max-width: 720px) {
+      .rate-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rate-tile {
+      display: grid;
+      gap: var(--space-xs);
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+    .rate-tile:hover {
+      background-color: var(--surface-container-high);
+    }
+    .rate-tile.is-active {
+      border-bottom: var(--indicator);
+      background-color: var(--surface-container);
+    }
+    .rate-tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .rate-tile-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: var(--key-value-size);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .rate-tile-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Main Workspace Grid (7fr / 5fr asymmetry) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Carbon Tabs */
+    .carbon-tabs {
+      display: flex;
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-lg);
+      gap: var(--space-xs);
+    }
+    .carbon-tab {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .carbon-tab:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .carbon-tab.is-active {
+      border-bottom: var(--indicator);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Flat gray layers */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background-color: var(--surface-container-high);
+    }
+    .layer-bordered {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-lg);
+    }
+
+    /* Form Controls (Carbon specs) */
+    .form-grid {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .carbon-input,
+    .carbon-select,
+    .carbon-textarea {
+      width: 100%;
+      background-color: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .carbon-input,
+    .carbon-select {
+      height: 44px;
+      padding: 0 var(--space-md);
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .carbon-textarea {
+      min-height: 76px;
+      padding: var(--space-sm) var(--space-md);
+      resize: vertical;
+    }
+    .carbon-input:hover,
+    .carbon-select:hover,
+    .carbon-textarea:hover {
+      background-color: var(--surface-container-high);
+    }
+    .carbon-input.has-error,
+    .carbon-select.has-error {
+      box-shadow: inset 0 -2px 0 var(--error);
+    }
+    .field-error {
+      font-size: 0.8125rem;
+      color: var(--error);
+      min-height: 1.2em;
+    }
+
+    /* Amount Row */
+    .calc-container {
+      container-type: inline-size;
+    }
+    .calc-pair-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    @container (max-width: 520px) {
+      .calc-pair-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .amount-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+    .amount-input-wrap .carbon-input {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      font-weight: 500;
+      padding-right: 4.5rem;
+    }
+    .amount-currency-badge {
+      position: absolute;
+      right: var(--space-md);
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .preset-btn {
+      background-color: var(--surface-container);
+      border: var(--rule);
+      border-radius: 0;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 32px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .preset-btn.is-selected {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    /* Method selector grid */
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .method-card {
+      display: grid;
+      gap: var(--space-xs);
+      background-color: var(--surface-container);
+      border: 0;
+      border-left: 3px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      min-height: 56px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .method-card:hover {
+      background-color: var(--surface-container-high);
+    }
+    .method-card.is-selected {
+      border-left: 3px solid var(--primary);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .method-card-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .method-card-meta {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .method-card.is-selected .method-card-meta {
+      color: var(--on-primary-container);
+    }
+
+    /* Buttons (Carbon specs) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 400;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-lg);
+      font-weight: 500;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-positive {
+      background-color: var(--positive);
+      color: var(--on-primary);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 500;
+    }
+    .btn-positive:hover:not(:disabled) {
+      background-color: var(--on-surface);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Notification strips */
+    .notice-strip {
+      background-color: var(--surface-container);
+      border-left: var(--state-bar-primary);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .notice-strip.is-positive {
+      border-left: var(--state-bar-positive);
+    }
+    .notice-strip.is-warning {
+      border-left: var(--state-bar-warning);
+    }
+    .notice-strip.is-error {
+      border-left: var(--state-bar-error);
+    }
+    .notice-icon-primary { color: var(--primary); flex-shrink: 0; margin-top: 2px; }
+    .notice-icon-positive { color: var(--positive); flex-shrink: 0; margin-top: 2px; }
+    .notice-icon-warning { color: var(--warning); flex-shrink: 0; margin-top: 2px; }
+    .notice-icon-error { color: var(--error); flex-shrink: 0; margin-top: 2px; }
+
+    /* AI Assistant Chat */
+    .ai-panel {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .ai-prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .ai-chip {
+      background-color: var(--surface-container);
+      border: var(--rule);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 36px;
+      font-size: 0.8125rem;
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .ai-chip:hover {
+      background-color: var(--surface-container-high);
+    }
+    .ai-messages {
+      display: grid;
+      gap: var(--space-sm);
+      max-height: 420px;
+      overflow-y: auto;
+      padding: var(--space-md);
+      background-color: var(--surface-container);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    .ai-msg {
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .ai-msg-user {
+      background-color: var(--background);
+      border-left: 3px solid var(--outline);
+      justify-self: end;
+      max-width: 90%;
+    }
+    .ai-msg-agent {
+      background-color: var(--background);
+      border-left: var(--state-bar-primary);
+      max-width: 96%;
+    }
+    .ai-tool-trace {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding-top: var(--space-xs);
+      border-top: var(--rule);
+    }
+    .ai-tool-badge {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      padding: 2px var(--space-xs);
+    }
+    .ai-composer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Right Output & Order Tracker Column */
+    .right-column {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .summary-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      border-bottom: var(--indicator);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .summary-figure {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: var(--key-value-size);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .summary-rows {
+      display: grid;
+      gap: var(--space-xs);
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .summary-row-label {
+      color: var(--on-surface-variant);
+    }
+    .summary-row-val {
+      font-family: var(--font-label);
+      font-weight: 500;
+      text-align: right;
+    }
+
+    /* Order Stepper */
+    .tracker-card {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .stepper {
+      display: grid;
+      gap: 0;
+      border-top: var(--rule);
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-xs);
+      border-bottom: var(--rule);
+      border-left: 3px solid transparent;
+      align-items: start;
+    }
+    .step-item.is-done {
+      border-left: 3px solid var(--positive);
+    }
+    .step-item.is-current {
+      border-left: 3px solid var(--primary);
+      background-color: var(--surface-container);
+    }
+    .step-index {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .step-item.is-done .step-index {
+      background-color: var(--positive);
+      color: var(--on-primary);
+    }
+    .step-item.is-current .step-index {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .step-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .step-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Payment Requisites Box */
+    .requisites-box {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      border-left: var(--state-bar-primary);
+    }
+    .requisites-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      background-color: var(--background);
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--rule);
+    }
+    .copy-btn {
+      background-color: transparent;
+      border: 0;
+      color: var(--primary);
+      cursor: pointer;
+      min-width: 44px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0 var(--space-xs);
+    }
+    .copy-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    /* Telegram Bot Mirror & CRM Simulator */
+    .tg-feed {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .tg-item {
+      background-color: var(--background);
+      padding: var(--space-xs) var(--space-sm);
+      border-left: 2px solid var(--primary);
+      font-size: 0.8125rem;
+      display: grid;
+      gap: 2px;
+    }
+    .tg-time {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .crm-sim-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      border-top: var(--indicator);
+    }
+
+    /* History Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .carbon-table th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    .carbon-table th.num,
+    .carbon-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: middle;
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+    .carbon-table tbody tr:hover {
+      background-color: var(--primary-container);
+    }
+
+    .is-hidden { display: none !important; }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .rate-strip {
+        grid-template-columns: 1fr;
+      }
+      .ai-composer {
+        grid-template-columns: 1fr;
+      }
+      .btn-primary {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Header -->
+    <header class="portal-header">
+      <div class="header-lead">
+        <span class="label">Клиентский сервис обмена валют • Прототип веб-приложения</span>
+        <h1 class="headline">Обмен <strong>RUB, USDT и тайского бата</strong> с синхронизацией в Telegram и CRM</h1>
+        <p class="helper-text">Расчёт курса, оформление заявки через форму или ИИ-помощника, получение реквизитов и контроль каждого этапа выплаты оператором.</p>
+      </div>
+      <div class="header-meta">
+        <span class="tag tag-neutral" id="header-tg-tag">
+          <i data-lucide="send" aria-hidden="true" width="14" height="14"></i>
+          Telegram-бот: @ThaiExBot
+        </span>
+        <span class="tag" id="header-order-badge">Нет активной заявки</span>
+        <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-portal" onclick="handleResetPortal(this)">
+          Сбросить сессию
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Reference Rates Strip -->
+    <section aria-label="Справочные курсы направлений" class="rate-strip-wrap">
+      <div class="rate-strip" id="rate-strip">
+        <button type="button" class="rate-tile is-active" data-pair="RUB_THB" onclick="selectPair('RUB_THB')">
+          <div class="rate-tile-top">
+            <span class="label">Направление 01 • RUB → THB</span>
+            <span class="tag tag-neutral">Популярное</span>
+          </div>
+          <div class="rate-tile-value">1 THB = 2.86 ₽</div>
+          <div class="rate-tile-sub">Карта РФ / СБП → Тайский счёт, QR PromptPay, Наличные</div>
+        </button>
+
+        <button type="button" class="rate-tile" data-pair="USDT_THB" onclick="selectPair('USDT_THB')">
+          <div class="rate-tile-top">
+            <span class="label">Направление 02 • USDT → THB</span>
+            <span class="tag tag-neutral">TRC-20 / TON</span>
+          </div>
+          <div class="rate-tile-value">1 USDT = 34.15 ฿</div>
+          <div class="rate-tile-sub">USDT TRC-20 / TON → Тайский счёт, QR PromptPay, Наличные</div>
+        </button>
+
+        <button type="button" class="rate-tile" data-pair="RUB_USDT" onclick="selectPair('RUB_USDT')">
+          <div class="rate-tile-top">
+            <span class="label">Направление 03 • RUB → USDT</span>
+            <span class="tag tag-neutral">Крипто</span>
+          </div>
+          <div class="rate-tile-value">1 USDT = 97.60 ₽</div>
+          <div class="rate-tile-sub">Карта РФ / СБП → USDT в сетях TRC-20 или TON</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Asymmetric Workspace -->
+    <section class="workspace-grid">
+      <!-- Left Column: Input Form or AI Assistant -->
+      <div>
+        <div class="carbon-tabs" role="tablist" aria-label="Способ оформления заявки">
+          <button type="button" role="tab" id="tab-form" class="carbon-tab is-active" aria-selected="true" onclick="switchInputMode('form')">
+            <i data-lucide="calculator" aria-hidden="true" width="16" height="16"></i>
+            Калькулятор и форма заявки
+          </button>
+          <button type="button" role="tab" id="tab-ai" class="carbon-tab" aria-selected="false" onclick="switchInputMode('ai')">
+            <i data-lucide="bot" aria-hidden="true" width="16" height="16"></i>
+            ИИ-помощник (агент)
+          </button>
+        </div>
+
+        <!-- Mode 1: Calculator & Form -->
+        <div id="panel-form" class="form-grid calc-container">
+          <!-- Direction & Amounts -->
+          <div class="field-group">
+            <label class="field-label" for="select-pair">
+              <span>Направление обмена</span>
+              <span class="mono" id="pair-limits-label">От 5 000 ₽ до 2 000 000 ₽</span>
+            </label>
+            <select id="select-pair" class="carbon-select" onchange="selectPair(this.value)">
+              <option value="RUB_THB">RUB → THB (российский рубль на тайский бат)</option>
+              <option value="USDT_THB">USDT → THB (Tether на тайский бат)</option>
+              <option value="RUB_USDT">RUB → USDT (российский рубль на Tether)</option>
+            </select>
+          </div>
+
+          <div class="calc-pair-row">
+            <div class="field-group">
+              <label class="field-label" for="input-send-amount">
+                <span>Отдаёте</span>
+                <span id="send-method-hint">Источник</span>
+              </label>
+              <div class="amount-input-wrap">
+                <input type="number" id="input-send-amount" class="carbon-input" min="0" step="any" oninput="onSendAmountInput(this.value)">
+                <span class="amount-currency-badge" id="badge-send-curr">RUB</span>
+              </div>
+              <div class="preset-row" id="send-presets"></div>
+              <div class="field-error" id="error-send-amount" role="alert"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-receive-amount">
+                <span>Получаете (ориентир)</span>
+                <span id="receive-method-hint">Выдача</span>
+              </label>
+              <div class="amount-input-wrap">
+                <input type="number" id="input-receive-amount" class="carbon-input" min="0" step="any" oninput="onReceiveAmountInput(this.value)">
+                <span class="amount-currency-badge" id="badge-receive-curr">THB</span>
+              </div>
+              <div class="preset-row" id="receive-presets"></div>
+              <div class="field-error" id="error-receive-amount" role="alert"></div>
+            </div>
+          </div>
+
+          <!-- Payment Method (From) -->
+          <div class="field-group">
+            <div class="field-label">
+              <span>Способ оплаты</span>
+              <span class="mono" id="from-method-selected-label">—</span>
+            </div>
+            <div class="method-grid" id="from-methods-grid"></div>
+          </div>
+
+          <!-- Payout Method (To) -->
+          <div class="field-group">
+            <div class="field-label">
+              <span>Способ получения</span>
+              <span class="mono" id="to-method-selected-label">—</span>
+            </div>
+            <div class="method-grid" id="to-methods-grid"></div>
+          </div>
+
+          <!-- Dynamic Requisites for Receiving -->
+          <div class="layer" id="recipient-details-layer">
+            <div class="section-head">
+              <h2 class="subhead">Данные для получения и связи</h2>
+              <span class="label">Передаются в CRM оператора</span>
+            </div>
+
+            <div class="form-grid" id="dynamic-recipient-fields">
+              <!-- Populated by JS based on payout method -->
+            </div>
+
+            <div class="calc-pair-row" style="margin-top: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="input-telegram">
+                  <span>Ваш Telegram для бота</span>
+                  <span>Обязательно</span>
+                </label>
+                <input type="text" id="input-telegram" class="carbon-input" value="@alex_bkk" oninput="onDraftFieldChange()">
+                <div class="field-error" id="error-telegram" role="alert"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-comment">
+                  <span>Комментарий оператору</span>
+                  <span>Необязательно</span>
+                </label>
+                <input type="text" id="input-comment" class="carbon-input" value="" oninput="onDraftFieldChange()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Submit Message & CTA -->
+          <div id="form-status-notice" class="notice-strip is-hidden" role="status"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-submit-order" onclick="submitOrderFromForm()">
+              <span>Оформить заявку и получить реквизиты</span>
+              <i data-lucide="arrow-right" aria-hidden="true" width="18" height="18"></i>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="switchInputMode('ai')">
+              <span>Заполнить через ИИ-помощника</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode 2: AI Assistant -->
+        <div id="panel-ai" class="ai-panel is-hidden">
+          <div class="notice-strip">
+            <i data-lucide="sparkles" class="notice-icon-primary" aria-hidden="true" width="18" height="18"></i>
+            <div>
+              <strong>ИИ-помощник оформления:</strong> опишите задачу своими словами. Агент распознает валюту, сумму, сеть или способ получения, вызовет инструменты расчёта и подготовит заявку для CRM и Telegram-бота.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Быстрые сценарии</span>
+            <div class="ai-prompt-chips">
+              <button type="button" class="ai-chip" onclick="sendAiPreset(`Хочу обменять 85 000 ₽ по СБП на баты по QR PromptPay, мой Telegram @ivan_phuket`)">
+                85 000 ₽ по СБП → QR PromptPay
+              </button>
+              <button type="button" class="ai-chip" onclick="sendAiPreset(`Нужно получить 45 000 бат наличными на Пхукете за USDT в сети TRC-20`)">
+                45 000 THB наличными (Пхукет) за USDT TRC-20
+              </button>
+              <button type="button" class="ai-chip" onclick="sendAiPreset(`Купить USDT в сети TON на 120 000 рублей с карты РФ`)">
+                120 000 ₽ с карты РФ → USDT TON
+              </button>
+              <button type="button" class="ai-chip" onclick="sendAiPreset(`Перевести 1500 USDT TON на тайский банковский счёт Kasikorn`)">
+                1 500 USDT TON → счёт Kasikorn
+              </button>
+            </div>
+          </div>
+
+          <div class="ai-messages" id="ai-messages" aria-live="polite"></div>
+
+          <form class="ai-composer" onsubmit="handleAiSubmit(event)">
+            <div class="field-group">
+              <label class="field-label" for="input-ai-query">Сообщение ИИ-помощнику</label>
+              <input type="text" id="input-ai-query" class="carbon-input" value="" autocomplete="off">
+            </div>
+            <button type="submit" class="btn btn-primary btn-compact" style="min-height: 44px;">
+              <span>Отправить агенту</span>
+              <i data-lucide="send" aria-hidden="true" width="16" height="16"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Calculation Output + Order Tracking + CRM/TG -->
+      <aside class="right-column" aria-label="Расчёт и статус заявки">
+        <!-- Always-visible Live Calculation Output -->
+        <div class="summary-card" id="summary-card">
+          <div class="rate-tile-top">
+            <span class="label">Итого по расчёту</span>
+            <span class="tag tag-neutral" id="summary-pair-tag">RUB → THB</span>
+          </div>
+          <div class="summary-figure" id="summary-receive-figure">34 965.03 THB</div>
+          <div class="summary-rows">
+            <div class="summary-row">
+              <span class="summary-row-label">Сумма отправки</span>
+              <span class="summary-row-val" id="summary-send-val">100 000.00 RUB</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-row-label">Способ оплаты</span>
+              <span class="summary-row-val" id="summary-from-val">СБП</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-row-label">Способ получения</span>
+              <span class="summary-row-val" id="summary-to-val">Тайский банковский счёт</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-row-label">Курс фиксации</span>
+              <span class="summary-row-val" id="summary-rate-val">1 THB = 2.86 RUB</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-row-label">Комиссия сети / сервиса</span>
+              <span class="summary-row-val" id="summary-fee-val">0.00 (включена в курс)</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-row-label">Оценочное время</span>
+              <span class="summary-row-val" id="summary-eta-val">5–15 мин</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Status Tracker -->
+        <div class="tracker-card" id="tracker-card">
+          <div class="section-head" style="margin-bottom: 0;">
+            <div>
+              <span class="label">Отслеживание заявки</span>
+              <h2 class="subhead" id="tracker-order-title">Заявка ещё не оформлена</h2>
+            </div>
+            <span class="tag tag-neutral" id="tracker-status-tag">Ожидание</span>
+          </div>
+
+          <!-- Empty State -->
+          <div id="tracker-empty-state" class="notice-strip">
+            <i data-lucide="info" class="notice-icon-primary" aria-hidden="true" width="18" height="18"></i>
+            <div>
+              Выберите направление, укажите способ оплаты/получения и нажмите <strong>«Оформить заявку»</strong> (или воспользуйтесь ИИ-помощником). Здесь появятся реквизиты от оператора и пошаговый контроль статуса.
+            </div>
+          </div>
+
+          <!-- Active Order Content -->
+          <div id="tracker-active-content" class="is-hidden" style="display: grid; gap: var(--space-md);">
+            <!-- Payment Requisites Block -->
+            <div id="requisites-container" class="requisites-box is-hidden">
+              <div class="rate-tile-top">
+                <span class="label" id="requisites-title">Реквизиты для оплаты от CRM оператора</span>
+                <span class="tag tag-warning" id="requisites-timer-tag">Бронь 20 мин</span>
+              </div>
+              <div id="requisites-lines" style="display: grid; gap: var(--space-xs);"></div>
+              <p class="helper-text" id="requisites-instruction"></p>
+            </div>
+
+            <!-- Client Payment Confirmation Block (Shown when awaiting client transfer) -->
+            <div id="client-confirm-box" class="layer is-hidden" style="display: grid; gap: var(--space-sm);">
+              <span class="label">Шаг клиента: подтвердите отправку</span>
+              <div class="field-group">
+                <label class="field-label" for="input-client-proof">
+                  <span>Номер квитанции / последние 4 цифры карты / TxID</span>
+                  <span>Для сверки в CRM</span>
+                </label>
+                <input type="text" id="input-client-proof" class="carbon-input" value="">
+              </div>
+              <div class="field-error" id="error-client-proof" role="alert"></div>
+              <button type="button" class="btn btn-primary" onclick="confirmClientTransfer()">
+                <span>Я оплатил — подтвердить отправку средств</span>
+                <i data-lucide="check" aria-hidden="true" width="18" height="18"></i>
+              </button>
+            </div>
+
+            <!-- Payout / Cash Pickup Info (Shown after operator verifies deposit) -->
+            <div id="payout-info-box" class="notice-strip is-positive is-hidden">
+              <i data-lucide="shield-check" class="notice-icon-positive" aria-hidden="true" width="18" height="18"></i>
+              <div id="payout-info-text"></div>
+            </div>
+
+            <!-- 5-Stage Lifecycle Stepper -->
+            <div class="stepper" id="order-stepper"></div>
+
+            <!-- Final Receipt Export -->
+            <div id="order-complete-actions" class="btn-row is-hidden">
+              <button type="button" class="btn btn-secondary btn-compact" onclick="downloadOrderReceipt()">
+                <span>Скачать квитанцию (.txt)</span>
+                <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
+              </button>
+              <button type="button" class="btn btn-primary btn-compact" onclick="startNewOrderFromDraft()">
+                <span>Создать новую заявку</span>
+              </button>
+            </div>
+
+            <!-- Operator CRM Simulator Controls -->
+            <div class="crm-sim-panel" id="crm-sim-panel">
+              <div class="rate-tile-top">
+                <span class="label">CRM-симулятор оператора (демо сценария)</span>
+                <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);" id="crm-order-id-label"></span>
+              </div>
+              <p class="helper-text" id="crm-helper-prompt">Управляйте действиями оператора CRM, чтобы проверить весь цикл обмена в реальном времени.</p>
+              <div class="btn-row" id="crm-action-buttons"></div>
+            </div>
+
+            <!-- Telegram Bot Live Mirror -->
+            <div>
+              <div class="field-label" style="margin-bottom: var(--space-xs);">
+                <span>Синхронизация с Telegram-ботом</span>
+                <span class="mono" id="tg-mirror-handle">@alex_bkk</span>
+              </div>
+              <div class="tg-feed" id="tg-feed"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Order History Section -->
+    <section aria-label="История заявок клиента">
+      <div class="section-head">
+        <div>
+          <span class="label">Архив операций</span>
+          <h2 class="section-title">История заявок в CRM</h2>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost btn-compact" id="btn-export-csv" onclick="exportHistoryCsv()">
+            <span>Экспорт CSV</span>
+            <i data-lucide="file-spreadsheet" aria-hidden="true" width="16" height="16"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="history-empty-notice" class="notice-strip">
+        <i data-lucide="clock" class="notice-icon-primary" aria-hidden="true" width="18" height="18"></i>
+        <div>Пока нет завершённых или сохранённых заявок. После оформления заявка появится здесь со всеми статусами и реквизитами.</div>
+      </div>
+
+      <div class="table-wrap is-hidden" id="history-table-wrap">
+        <table class="carbon-table">
+          <thead>
+            <tr>
+              <th>ID заявки</th>
+              <th>Дата / время</th>
+              <th>Направление</th>
+              <th class="num">Отдаёте</th>
+              <th class="num">Получаете</th>
+              <th>Способ</th>
+              <th>Статус</th>
+              <th>Действие</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const PAIRS = {
+      RUB_THB: {
+        id: `RUB_THB`,
+        fromCurr: `RUB`,
+        toCurr: `THB`,
+        rateDisplay: `1 THB = 2.86 RUB`,
+        rateFactor: 1 / 2.86, // 1 RUB -> THB
+        inverseFactor: 2.86,  // 1 THB -> RUB
+        minSend: 5000,
+        maxSend: 2000000,
+        defaultSend: 100000,
+        sendPresets: [30000, 100000, 250000, 500000],
+        receivePresets: [10000, 35000, 100000],
+        fromMethods: [`sbp`, `card_rf`],
+        toMethods: [`thai_bank`, `promptpay`, `cash_thb`]
+      },
+      USDT_THB: {
+        id: `USDT_THB`,
+        fromCurr: `USDT`,
+        toCurr: `THB`,
+        rateDisplay: `1 USDT = 34.15 THB`,
+        rateFactor: 34.15,     // 1 USDT -> THB
+        inverseFactor: 1 / 34.15,
+        minSend: 50,
+        maxSend: 50000,
+        defaultSend: 1000,
+        sendPresets: [300, 1000, 3000, 5000],
+        receivePresets: [10000, 35000, 100000],
+        fromMethods: [`usdt_trc20`, `usdt_ton`],
+        toMethods: [`thai_bank`, `promptpay`, `cash_thb`]
+      },
+      RUB_USDT: {
+        id: `RUB_USDT`,
+        fromCurr: `RUB`,
+        toCurr: `USDT`,
+        rateDisplay: `1 USDT = 97.60 RUB`,
+        rateFactor: 1 / 97.60, // 1 RUB -> USDT
+        inverseFactor: 97.60,
+        minSend: 5000,
+        maxSend: 2000000,
+        defaultSend: 100000,
+        sendPresets: [30000, 100000, 250000, 500000],
+        receivePresets: [500, 1000, 3000],
+        fromMethods: [`sbp`, `card_rf`],
+        toMethods: [`usdt_trc20`, `usdt_ton`]
+      }
+    };
+
+    const METHODS = {
+      sbp: {
+        id: `sbp`,
+        name: `СБП (быстрый перевод)`,
+        short: `СБП`,
+        meta: `По номеру телефона • без комиссии`,
+        eta: `5–15 мин`,
+        feeNote: `0.00 (включена в курс)`
+      },
+      card_rf: {
+        id: `card_rf`,
+        name: `Карта РФ`,
+        short: `Карта РФ`,
+        meta: `Сбер, Т-Банк, Альфа • 2–5 мин`,
+        eta: `5–15 мин`,
+        feeNote: `0.00 (включена в курс)`
+      },
+      usdt_trc20: {
+        id: `usdt_trc20`,
+        name: `USDT (сеть TRC-20)`,
+        short: `USDT TRC-20`,
+        meta: `1 подтверждение сети (~1 мин)`,
+        eta: `5–10 мин`,
+        feeNote: `0 USDT от 300 USDT (иначе 1.5 USDT)`
+      },
+      usdt_ton: {
+        id: `usdt_ton`,
+        name: `USDT (сеть TON)`,
+        short: `USDT TON`,
+        meta: `Быстрое зачисление (~10 сек)`,
+        eta: `3–10 мин`,
+        feeNote: `0 USDT (комиссия сети включена)`
+      },
+      thai_bank: {
+        id: `thai_bank`,
+        name: `Тайский банковский счёт`,
+        short: `Тайский счёт`,
+        meta: `Bangkok Bank, Kasikorn, SCB, Krungsri`,
+        eta: `5–15 мин`
+      },
+      promptpay: {
+        id: `promptpay`,
+        name: `QR PromptPay`,
+        short: `QR PromptPay`,
+        meta: `Оплата по QR / ID PromptPay`,
+        eta: `3–10 мин`
+      },
+      cash_thb: {
+        id: `cash_thb`,
+        name: `Наличные баты`,
+        short: `Наличные баты`,
+        meta: `Офис или курьер (Пхукет, Паттайя, Бангкок)`,
+        eta: `20–45 мин`
+      }
+    };
+
+    const ORDER_STAGES = [
+      {
+        key: `awaiting_requisites`,
+        title: `1. Заявка создана — подготовка реквизитов`,
+        desc: `Заявка зарегистрирована в CRM и передана в Telegram-бот. Оператор формирует реквизиты оплаты.`
+      },
+      {
+        key: `awaiting_client_transfer`,
+        title: `2. Ожидание оплаты и подтверждения клиента`,
+        desc: `Реквизиты выданы. Переведите сумму и нажмите кнопку подтверждения отправки средств.`
+      },
+      {
+        key: `verifying_deposit`,
+        title: `3. Проверка зачисления средств оператором`,
+        desc: `Оператор CRM проверяет поступление средств на счёт/кошелёк перед выдачей реквизитов выплаты.`
+      },
+      {
+        key: `awaiting_payout`,
+        title: `4. Ожидание выплаты клиенту`,
+        desc: `Зачисление подтверждено. Заявка в очереди на выплату (счёт / QR / USDT / выдача наличных).`
+      },
+      {
+        key: `completed`,
+        title: `5. Финальное подтверждение получения средств`,
+        desc: `Оператор подтвердил завершение выплаты и прикрепил подтверждение в CRM и Telegram.`
+      }
+    ];
+
+    let appState = {
+      inputMode: `form`,
+      draft: {
+        pairId: `RUB_THB`,
+        sendAmount: 100000,
+        receiveAmount: 34965.03,
+        fromMethod: `sbp`,
+        toMethod: `thai_bank`,
+        thaiBankName: `Kasikornbank (KBank)`,
+        thaiAccountNumber: `084-2-91542-0`,
+        thaiAccountHolder: `ALEKSEI IVANOV`,
+        promptpayId: ``,
+        cashCity: `Пхукет (Патонг / Банг Тао)`,
+        cashMode: `В офисе сервиса`,
+        walletAddress: ``,
+        telegram: `@alex_bkk`,
+        comment: ``
+      },
+      aiMessages: [
+        {
+          role: `agent`,
+          text: `Здравствуйте! Я ИИ-помощник сервиса обмена. Напишите, что и куда нужно перевести — например: «Обменять 80 000 ₽ по СБП на баты по PromptPay» или «Купить USDT TON за 100 000 ₽». Я рассчитаю сумму и подготовлю заявку для оператора CRM.`,
+          tools: [`ready`]
+        }
+      ],
+      activeOrder: null,
+      history: []
+    };
+
+    function escapeHtml(str) {
+      return String(str == null ? `` : str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function formatNumber(val, decimals) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return `0`;
+      return num.toLocaleString(`ru-RU`, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function getPrecision(curr) {
+      return curr === `RUB` ? 0 : 2;
+    }
+
+    function getNetworkFee(pairId, fromMethod, toMethod, rawReceive) {
+      if (pairId === `RUB_USDT` && toMethod === `usdt_trc20`) {
+        return rawReceive >= 300 ? 0 : 1.5;
+      }
+      return 0;
+    }
+
+    function computeFromSend(sendVal) {
+      const pair = PAIRS[appState.draft.pairId];
+      const s = Number(sendVal);
+      if (!Number.isFinite(s) || s <= 0) return 0;
+      const raw = s * pair.rateFactor;
+      const fee = getNetworkFee(pair.id, appState.draft.fromMethod, appState.draft.toMethod, raw);
+      const net = Math.max(0, raw - fee);
+      return Number(net.toFixed(2));
+    }
+
+    function computeFromReceive(recVal) {
+      const pair = PAIRS[appState.draft.pairId];
+      const r = Number(recVal);
+      if (!Number.isFinite(r) || r <= 0) return 0;
+      let raw = r;
+      if (pair.id === `RUB_USDT` && appState.draft.toMethod === `usdt_trc20` && r < 300) {
+        raw = r + 1.5;
+      }
+      const send = raw * pair.inverseFactor;
+      return Number(send.toFixed(pair.fromCurr === `RUB` ? 0 : 2));
+    }
+
+    async function loadPersistedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          return await window.notebookAppApi.getAppState();
+        } catch (err) {
+          return null;
+        }
+      }
+      return null;
+    }
+
+    async function savePersistedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore transient save errors
+        }
+      }
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderRateStrip() {
+      const tiles = document.querySelectorAll(`.rate-tile`);
+      tiles.forEach(tile => {
+        const pid = tile.getAttribute(`data-pair`);
+        tile.classList.toggle(`is-active`, pid === appState.draft.pairId);
+      });
+    }
+
+    function renderPresets() {
+      const pair = PAIRS[appState.draft.pairId];
+      const sendWrap = document.getElementById(`send-presets`);
+      const recWrap = document.getElementById(`receive-presets`);
+      if (sendWrap) {
+        sendWrap.innerHTML = pair.sendPresets.map(val => {
+          const active = Math.abs(appState.draft.sendAmount - val) < 0.01 ? `is-selected` : ``;
+          return `<button type="button" class="preset-btn ${active}" onclick="applySendPreset(${val})">${formatNumber(val, 0)} ${pair.fromCurr}</button>`;
+        }).join(``);
+      }
+      if (recWrap) {
+        recWrap.innerHTML = pair.receivePresets.map(val => {
+          const active = Math.abs(appState.draft.receiveAmount - val) < 1 ? `is-selected` : ``;
+          return `<button type="button" class="preset-btn ${active}" onclick="applyReceivePreset(${val})">${formatNumber(val, 0)} ${pair.toCurr}</button>`;
+        }).join(``);
+      }
+    }
+
+    function renderMethods() {
+      const pair = PAIRS[appState.draft.pairId];
+      const fromGrid = document.getElementById(`from-methods-grid`);
+      const toGrid = document.getElementById(`to-methods-grid`);
+
+      if (!pair.fromMethods.includes(appState.draft.fromMethod)) {
+        appState.draft.fromMethod = pair.fromMethods[0];
+      }
+      if (!pair.toMethods.includes(appState.draft.toMethod)) {
+        appState.draft.toMethod = pair.toMethods[0];
+      }
+
+      if (fromGrid) {
+        fromGrid.innerHTML = pair.fromMethods.map(mid => {
+          const m = METHODS[mid];
+          const sel = appState.draft.fromMethod === mid ? `is-selected` : ``;
+          return `
+            <button type="button" class="method-card ${sel}" onclick="selectFromMethod('${mid}')">
+              <span class="method-card-title">${m.name}</span>
+              <span class="method-card-meta">${m.meta}</span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      if (toGrid) {
+        toGrid.innerHTML = pair.toMethods.map(mid => {
+          const m = METHODS[mid];
+          const sel = appState.draft.toMethod === mid ? `is-selected` : ``;
+          return `
+            <button type="button" class="method-card ${sel}" onclick="selectToMethod('${mid}')">
+              <span class="method-card-title">${m.name}</span>
+              <span class="method-card-meta">${m.meta}</span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      const fromLabel = document.getElementById(`from-method-selected-label`);
+      const toLabel = document.getElementById(`to-method-selected-label`);
+      if (fromLabel) fromLabel.textContent = METHODS[appState.draft.fromMethod].short;
+      if (toLabel) toLabel.textContent = METHODS[appState.draft.toMethod].short;
+    }
+
+    function renderDynamicRecipientFields() {
+      const container = document.getElementById(`dynamic-recipient-fields`);
+      if (!container) return;
+      const to = appState.draft.toMethod;
+
+      if (to === `thai_bank`) {
+        container.innerHTML = `
+          <div class="calc-pair-row">
+            <div class="field-group">
+              <label class="field-label" for="input-thai-bank">
+                <span>Тайский банк</span>
+                <span>Обязательно</span>
+              </label>
+              <select id="input-thai-bank" class="carbon-select" onchange="onDraftFieldChange()">
+                <option value="Kasikornbank (KBank)" ${appState.draft.thaiBankName === `Kasikornbank (KBank)` ? `selected` : ``}>Kasikornbank (KBank)</option>
+                <option value="Bangkok Bank" ${appState.draft.thaiBankName === `Bangkok Bank` ? `selected` : ``}>Bangkok Bank</option>
+                <option value="SCB (Siam Commercial Bank)" ${appState.draft.thaiBankName === `SCB (Siam Commercial Bank)` ? `selected` : ``}>SCB (Siam Commercial Bank)</option>
+                <option value="Krungsri (Bank of Ayudhya)" ${appState.draft.thaiBankName === `Krungsri (Bank of Ayudhya)` ? `selected` : ``}>Krungsri (Bank of Ayudhya)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="input-thai-account">
+                <span>Номер счёта в банке Таиланда</span>
+                <span>10 цифр</span>
+              </label>
+              <input type="text" id="input-thai-account" class="carbon-input" value="${escapeHtml(appState.draft.thaiAccountNumber)}" oninput="onDraftFieldChange()">
+              <div class="field-error" id="error-recipient" role="alert"></div>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-thai-holder">
+              <span>Имя владельца счёта (латиницей)</span>
+              <span>Как в банковской книжке</span>
+            </label>
+            <input type="text" id="input-thai-holder" class="carbon-input" value="${escapeHtml(appState.draft.thaiAccountHolder)}" oninput="onDraftFieldChange()">
+          </div>
+        `;
+      } else if (to === `promptpay`) {
+        container.innerHTML = `
+          <div class="field-group">
+            <label class="field-label" for="input-promptpay-id">
+              <span>Номер телефона / ID PromptPay (или ссылка на QR)</span>
+              <span>Обязательно</span>
+            </label>
+            <input type="text" id="input-promptpay-id" class="carbon-input" value="${escapeHtml(appState.draft.promptpayId || `+66 89 412 5509`)}" oninput="onDraftFieldChange()">
+            <div class="field-error" id="error-recipient" role="alert"></div>
+            <p class="helper-text">После оформления заявки оператор дополнительно примет скриншот QR-кода в Telegram-боте @ThaiExBot.</p>
+          </div>
+        `;
+      } else if (to === `cash_thb`) {
+        container.innerHTML = `
+          <div class="calc-pair-row">
+            <div class="field-group">
+              <label class="field-label" for="input-cash-city">
+                <span>Город выдачи наличных</span>
+                <span>Обязательно</span>
+              </label>
+              <select id="input-cash-city" class="carbon-select" onchange="onDraftFieldChange()">
+                <option value="Пхукет (Патонг / Банг Тао)" ${appState.draft.cashCity === `Пхукет (Патонг / Банг Тао)` ? `selected` : ``}>Пхукет (Патонг / Банг Тао)</option>
+                <option value="Паттайя (Центр / Джомтьен)" ${appState.draft.cashCity === `Паттайя (Центр / Джомтьен)` ? `selected` : ``}>Паттайя (Центр / Джомтьен)</option>
+                <option value="Бангкок (Сукхумвит)" ${appState.draft.cashCity === `Бангкок (Сукхумвит)` ? `selected` : ``}>Бангкок (Сукхумвит)</option>
+                <option value="Самуи (Чавенг)" ${appState.draft.cashCity === `Самуи (Чавенг)` ? `selected` : ``}>Самуи (Чавенг)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="input-cash-mode">
+                <span>Формат получения</span>
+                <span>После проверки зачисления</span>
+              </label>
+              <select id="input-cash-mode" class="carbon-select" onchange="onDraftFieldChange()">
+                <option value="В офисе сервиса" ${appState.draft.cashMode === `В офисе сервиса` ? `selected` : ``}>В офисе сервиса</option>
+                <option value="Доставка курьером" ${appState.draft.cashMode === `Доставка курьером` ? `selected` : ``}>Доставка курьером</option>
+              </select>
+            </div>
+          </div>
+          <p class="helper-text">Адрес кассы или контакт курьера и код выдачи отправляются оператором только после проверки зачисления ваших средств.</p>
+          <div class="field-error" id="error-recipient" role="alert"></div>
+        `;
+      } else {
+        const netLabel = to === `usdt_trc20` ? `TRC-20 (начинается с T...)` : `TON (UQ... / EQ...)`;
+        const defaultAddr = to === `usdt_trc20` ? `TX9kP4vL2mN8qR1sW7yZ3cB6dE5fG8hJ2k` : `UQD8xK3mP9rT2vW5yZ1aB4cN7eF0gH6jL2mN4pQ8rS9tU1v`;
+        container.innerHTML = `
+          <div class="field-group">
+            <label class="field-label" for="input-wallet-address">
+              <span>Адрес кошелька USDT (${netLabel})</span>
+              <span>Обязательно</span>
+            </label>
+            <input type="text" id="input-wallet-address" class="carbon-input mono" value="${escapeHtml(appState.draft.walletAddress || defaultAddr)}" oninput="onDraftFieldChange()">
+            <div class="field-error" id="error-recipient" role="alert"></div>
+          </div>
+        `;
+      }
+    }
+
+    function renderSummary() {
+      const pair = PAIRS[appState.draft.pairId];
+      const fromM = METHODS[appState.draft.fromMethod];
+      const toM = METHODS[appState.draft.toMethod];
+      const rawRec = Number(appState.draft.sendAmount) * pair.rateFactor;
+      const fee = getNetworkFee(pair.id, appState.draft.fromMethod, appState.draft.toMethod, rawRec);
+
+      const pairTag = document.getElementById(`summary-pair-tag`);
+      const recFig = document.getElementById(`summary-receive-figure`);
+      const sendVal = document.getElementById(`summary-send-val`);
+      const fromVal = document.getElementById(`summary-from-val`);
+      const toVal = document.getElementById(`summary-to-val`);
+      const rateVal = document.getElementById(`summary-rate-val`);
+      const feeVal = document.getElementById(`summary-fee-val`);
+      const etaVal = document.getElementById(`summary-eta-val`);
+
+      if (pairTag) pairTag.textContent = `${pair.fromCurr} → ${pair.toCurr}`;
+      if (recFig) recFig.textContent = `${formatNumber(appState.draft.receiveAmount, 2)} ${pair.toCurr}`;
+      if (sendVal) sendVal.textContent = `${formatNumber(appState.draft.sendAmount, getPrecision(pair.fromCurr))} ${pair.fromCurr}`;
+      if (fromVal) fromVal.textContent = fromM.short;
+      if (toVal) toVal.textContent = toM.short;
+      if (rateVal) rateVal.textContent = pair.rateDisplay;
+      if (feeVal) feeVal.textContent = fee > 0 ? `${fee} USDT (сеть TRC-20)` : `0.00 (включена в курс)`;
+      if (etaVal) etaVal.textContent = toM.eta;
+    }
+
+    function validateAmount() {
+      const pair = PAIRS[appState.draft.pairId];
+      const errEl = document.getElementById(`error-send-amount`);
+      const inpEl = document.getElementById(`input-send-amount`);
+      const val = Number(appState.draft.sendAmount);
+      let msg = ``;
+      if (!Number.isFinite(val) || val <= 0) {
+        msg = `Укажите сумму больше нуля.`;
+      } else if (val < pair.minSend) {
+        msg = `Минимальная сумма: ${formatNumber(pair.minSend, 0)} ${pair.fromCurr}.`;
+      } else if (val > pair.maxSend) {
+        msg = `Максимальная сумма: ${formatNumber(pair.maxSend, 0)} ${pair.fromCurr}.`;
+      }
+      if (errEl) errEl.textContent = msg;
+      if (inpEl) inpEl.classList.toggle(`has-error`, Boolean(msg));
+      return !msg;
+    }
+
+    function renderCalculatorFields() {
+      const pair = PAIRS[appState.draft.pairId];
+      const selectPairEl = document.getElementById(`select-pair`);
+      const limitsEl = document.getElementById(`pair-limits-label`);
+      const sendInp = document.getElementById(`input-send-amount`);
+      const recInp = document.getElementById(`input-receive-amount`);
+      const badgeSend = document.getElementById(`badge-send-curr`);
+      const badgeRec = document.getElementById(`badge-receive-curr`);
+      const sendHint = document.getElementById(`send-method-hint`);
+      const recHint = document.getElementById(`receive-method-hint`);
+      const tgInp = document.getElementById(`input-telegram`);
+      const commInp = document.getElementById(`input-comment`);
+
+      if (selectPairEl) selectPairEl.value = pair.id;
+      if (limitsEl) limitsEl.textContent = `От ${formatNumber(pair.minSend, 0)} ${pair.fromCurr} до ${formatNumber(pair.maxSend, 0)} ${pair.fromCurr}`;
+      if (sendInp && document.activeElement !== sendInp) sendInp.value = appState.draft.sendAmount;
+      if (recInp && document.activeElement !== recInp) recInp.value = appState.draft.receiveAmount;
+      if (badgeSend) badgeSend.textContent = pair.fromCurr;
+      if (badgeRec) badgeRec.textContent = pair.toCurr;
+      if (sendHint) sendHint.textContent = METHODS[appState.draft.fromMethod].short;
+      if (recHint) recHint.textContent = METHODS[appState.draft.toMethod].short;
+      if (tgInp && document.activeElement !== tgInp) tgInp.value = appState.draft.telegram;
+      if (commInp && document.activeElement !== commInp) commInp.value = appState.draft.comment;
+
+      renderRateStrip();
+      renderMethods();
+      renderPresets();
+      renderDynamicRecipientFields();
+      renderSummary();
+      validateAmount();
+    }
+
+    function selectPair(pairId) {
+      if (!PAIRS[pairId]) return;
+      appState.draft.pairId = pairId;
+      const pair = PAIRS[pairId];
+      appState.draft.fromMethod = pair.fromMethods[0];
+      appState.draft.toMethod = pair.toMethods[0];
+      appState.draft.sendAmount = pair.defaultSend;
+      appState.draft.receiveAmount = computeFromSend(pair.defaultSend);
+      renderCalculatorFields();
+      savePersistedState();
+    }
+
+    function onSendAmountInput(val) {
+      appState.draft.sendAmount = val === `` ? 0 : Number(val);
+      appState.draft.receiveAmount = computeFromSend(appState.draft.sendAmount);
+      const recInp = document.getElementById(`input-receive-amount`);
+      if (recInp) recInp.value = appState.draft.receiveAmount || ``;
+      renderPresets();
+      renderSummary();
+      validateAmount();
+      savePersistedState();
+    }
+
+    function onReceiveAmountInput(val) {
+      appState.draft.receiveAmount = val === `` ? 0 : Number(val);
+      appState.draft.sendAmount = computeFromReceive(appState.draft.receiveAmount);
+      const sendInp = document.getElementById(`input-send-amount`);
+      if (sendInp) sendInp.value = appState.draft.sendAmount || ``;
+      renderPresets();
+      renderSummary();
+      validateAmount();
+      savePersistedState();
+    }
+
+    function applySendPreset(val) {
+      appState.draft.sendAmount = val;
+      appState.draft.receiveAmount = computeFromSend(val);
+      const sendInp = document.getElementById(`input-send-amount`);
+      const recInp = document.getElementById(`input-receive-amount`);
+      if (sendInp) sendInp.value = appState.draft.sendAmount;
+      if (recInp) recInp.value = appState.draft.receiveAmount;
+      renderPresets();
+      renderSummary();
+      validateAmount();
+      savePersistedState();
+    }
+
+    function applyReceivePreset(val) {
+      appState.draft.receiveAmount = val;
+      appState.draft.sendAmount = computeFromReceive(val);
+      const sendInp = document.getElementById(`input-send-amount`);
+      const recInp = document.getElementById(`input-receive-amount`);
+      if (sendInp) sendInp.value = appState.draft.sendAmount;
+      if (recInp) recInp.value = appState.draft.receiveAmount;
+      renderPresets();
+      renderSummary();
+      validateAmount();
+      savePersistedState();
+    }
+
+    function selectFromMethod(mid) {
+      appState.draft.fromMethod = mid;
+      appState.draft.receiveAmount = computeFromSend(appState.draft.sendAmount);
+      renderCalculatorFields();
+      savePersistedState();
+    }
+
+    function selectToMethod(mid) {
+      appState.draft.toMethod = mid;
+      appState.draft.receiveAmount = computeFromSend(appState.draft.sendAmount);
+      renderCalculatorFields();
+      savePersistedState();
+    }
+
+    function readDynamicDraftInputs() {
+      const bankEl = document.getElementById(`input-thai-bank`);
+      const accEl = document.getElementById(`input-thai-account`);
+      const holderEl = document.getElementById(`input-thai-holder`);
+      const ppEl = document.getElementById(`input-promptpay-id`);
+      const cityEl = document.getElementById(`input-cash-city`);
+      const modeEl = document.getElementById(`input-cash-mode`);
+      const walletEl = document.getElementById(`input-wallet-address`);
+      const tgEl = document.getElementById(`input-telegram`);
+      const commEl = document.getElementById(`input-comment`);
+
+      if (bankEl) appState.draft.thaiBankName = bankEl.value;
+      if (accEl) appState.draft.thaiAccountNumber = accEl.value.trim();
+      if (holderEl) appState.draft.thaiAccountHolder = holderEl.value.trim();
+      if (ppEl) appState.draft.promptpayId = ppEl.value.trim();
+      if (cityEl) appState.draft.cashCity = cityEl.value;
+      if (modeEl) appState.draft.cashMode = modeEl.value;
+      if (walletEl) appState.draft.walletAddress = walletEl.value.trim();
+      if (tgEl) appState.draft.telegram = tgEl.value.trim();
+      if (commEl) appState.draft.comment = commEl.value.trim();
+    }
+
+    function onDraftFieldChange() {
+      readDynamicDraftInputs();
+      savePersistedState();
+    }
+
+    function switchInputMode(mode) {
+      appState.inputMode = mode === `ai` ? `ai` : `form`;
+      const tabForm = document.getElementById(`tab-form`);
+      const tabAi = document.getElementById(`tab-ai`);
+      const panelForm = document.getElementById(`panel-form`);
+      const panelAi = document.getElementById(`panel-ai`);
+
+      const isAi = appState.inputMode === `ai`;
+      if (tabForm) {
+        tabForm.classList.toggle(`is-active`, !isAi);
+        tabForm.setAttribute(`aria-selected`, String(!isAi));
+      }
+      if (tabAi) {
+        tabAi.classList.toggle(`is-active`, isAi);
+        tabAi.setAttribute(`aria-selected`, String(isAi));
+      }
+      if (panelForm) panelForm.classList.toggle(`is-hidden`, isAi);
+      if (panelAi) panelAi.classList.toggle(`is-hidden`, !isAi);
+      if (isAi) renderAiMessages();
+      savePersistedState();
+    }
+
+    function getRecipientSummaryText() {
+      const to = appState.draft.toMethod;
+      if (to === `thai_bank`) {
+        return `${appState.draft.thaiBankName}, счёт ${appState.draft.thaiAccountNumber} (${appState.draft.thaiAccountHolder})`;
+      }
+      if (to === `promptpay`) {
+        return `QR PromptPay: ${appState.draft.promptpayId || `+66 89 412 5509`}`;
+      }
+      if (to === `cash_thb`) {
+        return `Наличные баты • ${appState.draft.cashCity} (${appState.draft.cashMode})`;
+      }
+      const fallbackAddr = to === `usdt_trc20` ? `TX9kP4vL2mN8qR1sW7yZ3cB6dE5fG8hJ2k` : `UQD8xK3mP9rT2vW5yZ1aB4cN7eF0gH6jL2mN4pQ8rS9tU1v`;
+      return `${METHODS[to].short}: ${appState.draft.walletAddress || fallbackAddr}`;
+    }
+
+    function buildPaymentRequisites(fromMethod, sendAmount, curr, orderId) {
+      if (fromMethod === `sbp`) {
+        return {
+          title: `Реквизиты СБП от оператора CRM`,
+          instruction: `Переведите точную сумму по СБП без комментариев в назначении платежа, затем нажмите кнопку подтверждения отправки.`,
+          lines: [
+            { label: `Банк получателя`, value: `Т-Банк (СБП)` },
+            { label: `Номер телефона`, value: `+7 925 841-30-19` },
+            { label: `Получатель`, value: `Егор М.` },
+            { label: `Сумма к переводу`, value: `${formatNumber(sendAmount, 0)} ${curr}` }
+          ]
+        };
+      }
+      if (fromMethod === `card_rf`) {
+        return {
+          title: `Реквизиты карты РФ от оператора CRM`,
+          instruction: `Выполните перевод на указанную карту РФ. После отправки сохраните чек и введите последние 4 цифры карты отправки.`,
+          lines: [
+            { label: `Банк`, value: `Сбербанк` },
+            { label: `Номер карты`, value: `2202 2061 4819 7304` },
+            { label: `Получатель`, value: `Егор М.` },
+            { label: `Сумма к переводу`, value: `${formatNumber(sendAmount, 0)} ${curr}` }
+          ]
+        };
+      }
+      if (fromMethod === `usdt_trc20`) {
+        return {
+          title: `Адрес USDT (сеть TRC-20)`,
+          instruction: `Отправьте USDT строго в сети TRON (TRC-20). Указывайте TxID после транзакции для мгновенной сверки оператором.`,
+          lines: [
+            { label: `Сеть`, value: `TRON (TRC-20)` },
+            { label: `Адрес кошелька`, value: `TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t` },
+            { label: `К отправке`, value: `${formatNumber(sendAmount, 2)} USDT` },
+            { label: `Заявка`, value: orderId }
+          ]
+        };
+      }
+      return {
+        title: `Адрес USDT (сеть TON)`,
+        instruction: `Отправьте USDT в сети TON с обязательным комментарием (Memo), чтобы CRM автоматически связала перевод с заявкой.`,
+        lines: [
+          { label: `Сеть`, value: `TON (The Open Network)` },
+          { label: `Адрес кошелька`, value: `UQBm7x9K3pQ5vR2sT8wY1zC4dE6fG0hJ9kL2mN5pQ7rS3tV` },
+          { label: `Memo / Комментарий`, value: orderId },
+          { label: `К отправке`, value: `${formatNumber(sendAmount, 2)} USDT` }
+        ]
+      };
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return d.toLocaleTimeString(`ru-RU`, { hour: `2-digit`, minute: `2-digit`, second: `2-digit` });
+    }
+
+    function nowDateTimeStr() {
+      const d = new Date();
+      return d.toLocaleString(`ru-RU`, {
+        day: `2-digit`,
+        month: `2-digit`,
+        year: `numeric`,
+        hour: `2-digit`,
+        minute: `2-digit`
+      });
+    }
+
+    function createOrder(sourceLabel) {
+      readDynamicDraftInputs();
+      const amountOk = validateAmount();
+      const tgEl = document.getElementById(`input-telegram`);
+      const errTg = document.getElementById(`error-telegram`);
+      const errRec = document.getElementById(`error-recipient`);
+      const noticeEl = document.getElementById(`form-status-notice`);
+
+      let tgOk = Boolean(appState.draft.telegram && appState.draft.telegram.length >= 3);
+      if (errTg) errTg.textContent = tgOk ? `` : `Укажите Telegram @username для синхронизации с ботом.`;
+      if (tgEl) tgEl.classList.toggle(`has-error`, !tgOk);
+
+      let recOk = true;
+      if (appState.draft.toMethod === `thai_bank` && !appState.draft.thaiAccountNumber) {
+        recOk = false;
+        if (errRec) errRec.textContent = `Укажите номер счёта в тайском банке.`;
+      } else if (appState.draft.toMethod === `promptpay` && !appState.draft.promptpayId) {
+        appState.draft.promptpayId = `+66 89 412 5509`;
+      } else if ((appState.draft.toMethod === `usdt_trc20` || appState.draft.toMethod === `usdt_ton`) && !appState.draft.walletAddress) {
+        appState.draft.walletAddress = appState.draft.toMethod === `usdt_trc20`
+          ? `TX9kP4vL2mN8qR1sW7yZ3cB6dE5fG8hJ2k`
+          : `UQD8xK3mP9rT2vW5yZ1aB4cN7eF0gH6jL2mN4pQ8rS9tU1v`;
+      }
+
+      if (!amountOk || !tgOk || !recOk) {
+        if (noticeEl) {
+          noticeEl.className = `notice-strip is-error`;
+          noticeEl.innerHTML = `<i data-lucide="alert-circle" class="notice-icon-error" aria-hidden="true" width="18" height="18"></i><div>Проверьте корректность суммы, контакта Telegram и реквизитов получения.</div>`;
+          refreshIcons();
+        }
+        return null;
+      }
+
+      if (noticeEl) noticeEl.className = `notice-strip is-hidden`;
+
+      const pair = PAIRS[appState.draft.pairId];
+      const orderNum = Math.floor(1000 + Math.random() * 9000);
+      const orderId = `EX-${orderNum}`;
+
+      const order = {
+        id: orderId,
+        createdAt: nowDateTimeStr(),
+        source: sourceLabel || `Веб-форма`,
+        pairId: pair.id,
+        fromCurr: pair.fromCurr,
+        toCurr: pair.toCurr,
+        sendAmount: appState.draft.sendAmount,
+        receiveAmount: appState.draft.receiveAmount,
+        rateDisplay: pair.rateDisplay,
+        fromMethod: appState.draft.fromMethod,
+        toMethod: appState.draft.toMethod,
+        recipientSummary: getRecipientSummaryText(),
+        telegram: appState.draft.telegram,
+        comment: appState.draft.comment,
+        stageIndex: 0, // 0: awaiting_requisites, 1: awaiting_client_transfer, 2: verifying_deposit, 3: awaiting_payout, 4: completed
+        requisites: buildPaymentRequisites(appState.draft.fromMethod, appState.draft.sendAmount, pair.fromCurr, orderId),
+        clientProof: ``,
+        payoutDetails: ``,
+        tgLog: [
+          {
+            time: nowTimeStr(),
+            text: `🤖 Бот @ThaiExBot: Заявка ${orderId} (${formatNumber(appState.draft.sendAmount, getPrecision(pair.fromCurr))} ${pair.fromCurr} → ${formatNumber(appState.draft.receiveAmount, 2)} ${pair.toCurr}) создана через ${sourceLabel || `портал`} и передана в CRM оператора.`
+          }
+        ]
+      };
+
+      appState.activeOrder = order;
+      upsertHistoryOrder(order);
+      renderOrderTracker();
+      renderHistoryTable();
+      savePersistedState();
+
+      // Realistic CRM issuance of payment requisites (1.1s)
+      setTimeout(() => {
+        if (appState.activeOrder && appState.activeOrder.id === orderId && appState.activeOrder.stageIndex === 0) {
+          crmIssueRequisites();
+        }
+      }, 1100);
+
+      return order;
+    }
+
+    function submitOrderFromForm() {
+      createOrder(`Веб-форма`);
+    }
+
+    function upsertHistoryOrder(order) {
+      const idx = appState.history.findIndex(item => item.id === order.id);
+      const snapshot = {
+        id: order.id,
+        createdAt: order.createdAt,
+        pairId: order.pairId,
+        fromCurr: order.fromCurr,
+        toCurr: order.toCurr,
+        sendAmount: order.sendAmount,
+        receiveAmount: order.receiveAmount,
+        fromMethod: order.fromMethod,
+        toMethod: order.toMethod,
+        stageIndex: order.stageIndex,
+        fullOrder: JSON.parse(JSON.stringify(order))
+      };
+      if (idx >= 0) {
+        appState.history[idx] = snapshot;
+      } else {
+        appState.history.unshift(snapshot);
+      }
+    }
+
+    function crmIssueRequisites() {
+      const o = appState.activeOrder;
+      if (!o || o.stageIndex !== 0) return;
+      o.stageIndex = 1;
+      o.tgLog.unshift({
+        time: nowTimeStr(),
+        text: `💳 Оператор CRM: Реквизиты для оплаты заявки ${o.id} сформированы и отправлены клиенту. Ожидаем перевод ${formatNumber(o.sendAmount, getPrecision(o.fromCurr))} ${o.fromCurr}.`
+      });
+      upsertHistoryOrder(o);
+      renderOrderTracker();
+      renderHistoryTable();
+      savePersistedState();
+    }
+
+    function confirmClientTransfer() {
+      const o = appState.activeOrder;
+      if (!o || o.stageIndex !== 1) return;
+      const proofEl = document.getElementById(`input-client-proof`);
+      const errEl = document.getElementById(`error-client-proof`);
+      const proofVal = proofEl ? proofEl.value.trim() : ``;
+
+      if (!proofVal) {
+        if (errEl) errEl.textContent = `Укажите последние 4 цифры карты, номер чека или TxID транзакции.`;
+        if (proofEl) proofEl.classList.add(`has-error`);
+        return;
+      }
+      if (errEl) errEl.textContent = ``;
+      if (proofEl) proofEl.classList.remove(`has-error`);
+
+      o.clientProof = proofVal;
+      o.stageIndex = 2;
+      o.tgLog.unshift({
+        time: nowTimeStr(),
+        text: `📤 Клиент (${o.telegram}): Отправка средств подтверждена (${proofVal}). Оператор CRM приступил к проверке зачисления перед выдачей/выплатой.`
+      });
+      upsertHistoryOrder(o);
+      renderOrderTracker();
+      renderHistoryTable();
+      savePersistedState();
+    }
+
+    function crmVerifyDeposit() {
+      const o = appState.activeOrder;
+      if (!o || o.stageIndex !== 2) return;
+      o.stageIndex = 3;
+      if (o.toMethod === `cash_thb`) {
+        o.payoutDetails = `Зачисление подтверждено CRM. Код выдачи наличных: #BKK-${o.id.slice(3)}. Адрес пункта выдачи / курьер направлены в Telegram ${o.telegram}. Ожидание выдачи батов.`;
+      } else {
+        o.payoutDetails = `Зачисление подтверждено оператором CRM. Заявка ${o.id} поставлена в очередь на немедленную выплату (${METHODS[o.toMethod].short}).`;
+      }
+      o.tgLog.unshift({
+        time: nowTimeStr(),
+        text: `🔎 Оператор CRM: Поступление средств по заявке ${o.id} подтверждено! ${o.toMethod === `cash_thb` ? `Отправлены реквизиты и код выдачи наличных.` : `Переходим к выплате (${METHODS[o.toMethod].short}).`}`
+      });
+      upsertHistoryOrder(o);
+      renderOrderTracker();
+      renderHistoryTable();
+      savePersistedState();
+    }
+
+    function crmCompleteOrder() {
+      const o = appState.activeOrder;
+      if (!o || o.stageIndex !== 3) return;
+      o.stageIndex = 4;
+      const receiptCode = o.toMethod === `usdt_trc20` || o.toMethod === `usdt_ton`
+        ? `TxID выплаты: 0x9f4e...${o.id.slice(3)}a8`
+        : o.toMethod === `cash_thb`
+          ? `Акт выдачи наличных #CASH-${o.id.slice(3)} подписан`
+          : `Квитанция PromptPay / Thai Bank #TH-${o.id.slice(3)}`;
+      o.payoutDetails = `Выплата выполнена и финально подтверждена оператором CRM. ${receiptCode}.`;
+      o.tgLog.unshift({
+        time: nowTimeStr(),
+        text: `✅ Оператор CRM: Финальное подтверждение по заявке ${o.id}! Средства (${formatNumber(o.receiveAmount, 2)} ${o.toCurr}) успешно получены/выданы. ${receiptCode}.`
+      });
+      upsertHistoryOrder(o);
+      renderOrderTracker();
+      renderHistoryTable();
+      savePersistedState();
+    }
+
+    function runAutoCrmStep() {
+      const o = appState.activeOrder;
+      if (!o) return;
+      if (o.stageIndex === 0) crmIssueRequisites();
+      else if (o.stageIndex === 1) {
+        const proofEl = document.getElementById(`input-client-proof`);
+        const demoProof = o.fromMethod.startsWith(`usdt`) ? `tx_84a91f...c20` : `Чек *4812`;
+        if (proofEl) proofEl.value = demoProof;
+        confirmClientTransfer();
+      } else if (o.stageIndex === 2) {
+        crmVerifyDeposit();
+      } else if (o.stageIndex === 3) {
+        crmCompleteOrder();
+      }
+    }
+
+    function copyTextToClipboard(text, btn) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = `Скопировано`;
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 1200);
+      }
+    }
+
+    function renderOrderTracker() {
+      const o = appState.activeOrder;
+      const headerBadge = document.getElementById(`header-order-badge`);
+      const titleEl = document.getElementById(`tracker-order-title`);
+      const statusTag = document.getElementById(`tracker-status-tag`);
+      const emptyEl = document.getElementById(`tracker-empty-state`);
+      const activeEl = document.getElementById(`tracker-active-content`);
+      const reqContainer = document.getElementById(`requisites-container`);
+      const reqTitle = document.getElementById(`requisites-title`);
+      const reqLines = document.getElementById(`requisites-lines`);
+      const reqInst = document.getElementById(`requisites-instruction`);
+      const clientConfirmBox = document.getElementById(`client-confirm-box`);
+      const payoutInfoBox = document.getElementById(`payout-info-box`);
+      const payoutInfoText = document.getElementById(`payout-info-text`);
+      const stepperEl = document.getElementById(`order-stepper`);
+      const completeActions = document.getElementById(`order-complete-actions`);
+      const crmOrderIdLabel = document.getElementById(`crm-order-id-label`);
+      const crmActionButtons = document.getElementById(`crm-action-buttons`);
+      const crmHelperPrompt = document.getElementById(`crm-helper-prompt`);
+      const tgMirrorHandle = document.getElementById(`tg-mirror-handle`);
+      const tgFeed = document.getElementById(`tg-feed`);
+
+      if (!o) {
+        if (headerBadge) {
+          headerBadge.className = `tag tag-neutral`;
+          headerBadge.textContent = `Нет активной заявки`;
+        }
+        if (titleEl) titleEl.textContent = `Заявка ещё не оформлена`;
+        if (statusTag) {
+          statusTag.className = `tag tag-neutral`;
+          statusTag.textContent = `Ожидание`;
+        }
+        if (emptyEl) emptyEl.classList.remove(`is-hidden`);
+        if (activeEl) activeEl.classList.add(`is-hidden`);
+        return;
+      }
+
+      if (emptyEl) emptyEl.classList.add(`is-hidden`);
+      if (activeEl) activeEl.classList.remove(`is-hidden`);
+
+      const statusLabels = [
+        { text: `Подготовка реквизитов`, cls: `tag-warning` },
+        { text: `Ожидает оплаты`, cls: `tag-warning` },
+        { text: `Проверка зачисления`, cls: `tag` },
+        { text: `Ожидание выплаты`, cls: `tag` },
+        { text: `Завершена`, cls: `tag-positive` }
+      ];
+      const st = statusLabels[o.stageIndex] || statusLabels[0];
+
+      if (headerBadge) {
+        headerBadge.className = `tag ${st.cls}`;
+        headerBadge.textContent = `${o.id}: ${st.text}`;
+      }
+      if (titleEl) titleEl.textContent = `Заявка ${o.id} • ${o.fromCurr} → ${o.toCurr}`;
+      if (statusTag) {
+        statusTag.className = `tag ${st.cls}`;
+        statusTag.textContent = st.text;
+      }
+
+      // Payment requisites visibility (shown from stage 1 onwards)
+      if (reqContainer) {
+        reqContainer.classList.toggle(`is-hidden`, o.stageIndex < 1);
+        if (o.stageIndex >= 1 && o.requisites) {
+          if (reqTitle) reqTitle.textContent = o.requisites.title;
+          if (reqInst) reqInst.textContent = o.requisites.instruction;
+          if (reqLines) {
+            reqLines.innerHTML = o.requisites.lines.map(line => `
+              <div class="requisites-line">
+                <div>
+                  <div class="label">${line.label}</div>
+                  <div class="mono" style="font-size: 0.875rem; font-weight: 500; word-break: break-all;">${line.value}</div>
+                </div>
+                <button type="button" class="copy-btn" onclick="copyTextToClipboard(\`${line.value}\`, this)">Копировать</button>
+              </div>
+            `).join(``);
+          }
+        }
+      }
+
+      // Client confirmation box (stage 1 only)
+      if (clientConfirmBox) {
+        clientConfirmBox.classList.toggle(`is-hidden`, o.stageIndex !== 1);
+      }
+
+      // Payout / verification note (stages 2, 3, 4)
+      if (payoutInfoBox && payoutInfoText) {
+        if (o.stageIndex === 2) {
+          payoutInfoBox.className = `notice-strip is-warning`;
+          payoutInfoText.innerHTML = `<strong>Проверка зачисления оператором:</strong> мы получили ваше подтверждение (<code>${escapeHtml(o.clientProof)}</code>). Оператор сверяет поступление перед отправкой реквизитов выдачи / запуском выплаты.`;
+        } else if (o.stageIndex >= 3) {
+          payoutInfoBox.className = `notice-strip is-positive`;
+          payoutInfoText.innerHTML = `<strong>CRM статус:</strong> ${escapeHtml(o.payoutDetails)}`;
+        } else {
+          payoutInfoBox.className = `notice-strip is-hidden`;
+        }
+      }
+
+      // Stepper
+      if (stepperEl) {
+        stepperEl.innerHTML = ORDER_STAGES.map((stage, idx) => {
+          const cls = idx < o.stageIndex || o.stageIndex === 4
+            ? `is-done`
+            : idx === o.stageIndex
+              ? `is-current`
+              : ``;
+          const marker = idx < o.stageIndex || o.stageIndex === 4 ? `✓` : String(idx + 1);
+          return `
+            <div class="step-item ${cls}">
+              <span class="step-index">${marker}</span>
+              <div>
+                <div class="step-title">${stage.title}</div>
+                <div class="step-desc">${stage.desc}</div>
+              </div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      if (completeActions) {
+        completeActions.classList.toggle(`is-hidden`, o.stageIndex !== 4);
+      }
+
+      // CRM Simulator Controls
+      if (crmOrderIdLabel) crmOrderIdLabel.textContent = `CRM #${o.id}`;
+      if (crmActionButtons && crmHelperPrompt) {
+        if (o.stageIndex === 0) {
+          crmHelperPrompt.textContent = `Оператор CRM проверяет направление и формирует реквизиты оплаты.`;
+          crmActionButtons.innerHTML = `
+            <button type="button" class="btn btn-secondary btn-compact" onclick="crmIssueRequisites()">Выдать реквизиты оплаты сейчас</button>
+          `;
+        } else if (o.stageIndex === 1) {
+          crmHelperPrompt.textContent = `Ожидание клиента: подтвердите отправку средств выше (или используйте авто-шаг для теста).`;
+          crmActionButtons.innerHTML = `
+            <button type="button" class="btn btn-ghost btn-compact" onclick="runAutoCrmStep()">Симулировать оплату клиентом</button>
+          `;
+        } else if (o.stageIndex === 2) {
+          crmHelperPrompt.textContent = `Клиент подтвердил перевод (${o.clientProof}). Проверьте зачисление в CRM перед выдачей/выплатой.`;
+          crmActionButtons.innerHTML = `
+            <button type="button" class="btn btn-primary btn-compact" onclick="crmVerifyDeposit()">Оператор: подтвердить зачисление средств</button>
+          `;
+        } else if (o.stageIndex === 3) {
+          crmHelperPrompt.textContent = `Зачисление подтверждено. Выполните выплату (${METHODS[o.toMethod].short}) и дайте финальное подтверждение.`;
+          crmActionButtons.innerHTML = `
+            <button type="button" class="btn btn-positive btn-compact" onclick="crmCompleteOrder()">Оператор: финальное подтверждение получения</button>
+          `;
+        } else {
+          crmHelperPrompt.textContent = `Заявка полностью завершена в CRM и синхронизирована с Telegram-ботом.`;
+          crmActionButtons.innerHTML = ``;
+        }
+      }
+
+      if (tgMirrorHandle) tgMirrorHandle.textContent = o.telegram;
+      if (tgFeed) {
+        tgFeed.innerHTML = o.tgLog.map(entry => `
+          <div class="tg-item">
+            <span class="tg-time">${entry.time}</span>
+            <span>${entry.text}</span>
+          </div>
+        `).join(``);
+      }
+
+      refreshIcons();
+    }
+
+    function renderHistoryTable() {
+      const emptyNotice = document.getElementById(`history-empty-notice`);
+      const tableWrap = document.getElementById(`history-table-wrap`);
+      const tbody = document.getElementById(`history-tbody`);
+      if (!tbody || !emptyNotice || !tableWrap) return;
+
+      if (appState.history.length === 0) {
+        emptyNotice.classList.remove(`is-hidden`);
+        tableWrap.classList.add(`is-hidden`);
+        return;
+      }
+
+      emptyNotice.classList.add(`is-hidden`);
+      tableWrap.classList.remove(`is-hidden`);
+
+      const statusNames = [
+        `Подготовка реквизитов`,
+        `Ожидает оплаты`,
+        `Проверка зачисления`,
+        `Ожидание выплаты`,
+        `Завершена`
+      ];
+      const tagClasses = [`tag-warning`, `tag-warning`, `tag`, `tag`, `tag-positive`];
+
+      tbody.innerHTML = appState.history.map(item => `
+        <tr>
+          <td class="mono">${item.id}</td>
+          <td class="mono">${item.createdAt}</td>
+          <td>${item.fromCurr} → ${item.toCurr}</td>
+          <td class="num">${formatNumber(item.sendAmount, getPrecision(item.fromCurr))} ${item.fromCurr}</td>
+          <td class="num">${formatNumber(item.receiveAmount, 2)} ${item.toCurr}</td>
+          <td>${METHODS[item.fromMethod].short} → ${METHODS[item.toMethod].short}</td>
+          <td><span class="tag ${tagClasses[item.stageIndex] || `tag-neutral`}">${statusNames[item.stageIndex] || `В работе`}</span></td>
+          <td>
+            <button type="button" class="btn btn-ghost btn-compact" onclick="openHistoryOrder('${item.id}')">Открыть</button>
+          </td>
+        </tr>
+      `).join(``);
+    }
+
+    function openHistoryOrder(orderId) {
+      const found = appState.history.find(h => h.id === orderId);
+      if (!found || !found.fullOrder) return;
+      appState.activeOrder = JSON.parse(JSON.stringify(found.fullOrder));
+      renderOrderTracker();
+      savePersistedState();
+      const tracker = document.getElementById(`tracker-card`);
+      if (tracker) tracker.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+    }
+
+    function startNewOrderFromDraft() {
+      appState.activeOrder = null;
+      renderOrderTracker();
+      savePersistedState();
+    }
+
+    function downloadOrderReceipt() {
+      const o = appState.activeOrder;
+      if (!o || !window.notebookAppApi || typeof window.notebookAppApi.triggerFileDownload !== `function`) return;
+      const lines = [
+        `КВИТАНЦИЯ ОБМЕНА ВАЛЮТ — ${o.id}`,
+        `Дата: ${o.createdAt}`,
+        `Направление: ${o.fromCurr} -> ${o.toCurr} (${o.rateDisplay})`,
+        `Отправлено: ${o.sendAmount} ${o.fromCurr} (${METHODS[o.fromMethod].name})`,
+        `Получено: ${o.receiveAmount} ${o.toCurr} (${METHODS[o.toMethod].name})`,
+        `Реквизиты получателя: ${o.recipientSummary}`,
+        `Telegram: ${o.telegram}`,
+        `Подтверждение клиента: ${o.clientProof}`,
+        `Статус CRM: ${o.payoutDetails}`
+      ];
+      window.notebookAppApi.triggerFileDownload({
+        content: lines.join(`\n`),
+        contentType: `text/plain`,
+        encoding: `UTF-8`,
+        filename: `receipt_${o.id}.txt`
+      });
+    }
+
+    function exportHistoryCsv() {
+      if (appState.history.length === 0) return;
+      const header = `ID,Дата,Направление,Отдаёте,Валюта1,Получаете,Валюта2,Способ оплаты,Способ получения,Статус`;
+      const statusNames = [`Подготовка реквизитов`, `Ожидает оплаты`, `Проверка зачисления`, `Ожидание выплаты`, `Завершена`];
+      const rows = appState.history.map(item =>
+        [
+          item.id,
+          `"${item.createdAt}"`,
+          `${item.fromCurr}->${item.toCurr}`,
+          item.sendAmount,
+          item.fromCurr,
+          item.receiveAmount,
+          item.toCurr,
+          `"${METHODS[item.fromMethod].short}"`,
+          `"${METHODS[item.toMethod].short}"`,
+          `"${statusNames[item.stageIndex]}"`
+        ].join(`,`)
+      );
+      const csv = `\uFEFF` + [header].concat(rows).join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `exchange_orders.csv`
+        });
+      }
+    }
+
+    /* ---------------- AI Assistant (Agentic Intent & Tool Calls) ---------------- */
+    function parseAiExchangeQuery(text) {
+      const low = text.toLowerCase();
+      let pairId = appState.draft.pairId;
+      let fromMethod = null;
+      let toMethod = null;
+      let isReceiveTarget = /получить|надо|нужно\s+ровно|выдать/.test(low) && !/отдать|отправить|обменять\s+\d/.test(low);
+
+      // Detect pair
+      const hasRub = /руб|₽|rub|сбер|тиньк|т-банк|альфа|сбп|карт/.test(low);
+      const hasUsdt = /usdt|юсдт|тезер|trc|ton|тон|крипт/.test(low);
+      const hasThb = /бат|thb|฿|тайск|promptpay|промпт|пхукет|паттай|бангкок|самуи|kasikorn|касикорн|bangkok bank|scb/.test(low);
+
+      if (hasUsdt && hasThb && !hasRub) {
+        pairId = `USDT_THB`;
+      } else if (hasRub && hasUsdt && !hasThb) {
+        pairId = `RUB_USDT`;
+      } else if (hasRub && hasThb) {
+        pairId = `RUB_THB`;
+      } else if (hasUsdt && !hasRub) {
+        pairId = `USDT_THB`;
+      } else if (hasRub) {
+        pairId = `RUB_THB`;
+      }
+
+      const pair = PAIRS[pairId];
+
+      // Detect payment method (from)
+      if (pair.fromCurr === `RUB`) {
+        if (/сбп/.test(low)) fromMethod = `sbp`;
+        else if (/карт|сбер|тиньк|т-банк|альфа/.test(low)) fromMethod = `card_rf`;
+        else fromMethod = pair.fromMethods[0];
+      } else {
+        if (/ton|тон/.test(low)) fromMethod = `usdt_ton`;
+        else fromMethod = `usdt_trc20`;
+      }
+
+      // Detect payout method (to)
+      if (pair.toCurr === `THB`) {
+        if (/promptpay|промпт|qr|кьюар/.test(low)) toMethod = `promptpay`;
+        else if (/налич|кэш|курьер|офис|пхукет|паттай|бангкок|самуи/.test(low)) toMethod = `cash_thb`;
+        else toMethod = `thai_bank`;
+      } else {
+        if (/ton|тон/.test(low)) toMethod = `usdt_ton`;
+        else toMethod = `usdt_trc20`;
+      }
+
+      // Extract number
+      const cleaned = text.replace(/\s+/g, ``).replace(/,/g, `.`);
+      const numMatch = cleaned.match(/(\d+(?:\.\d+)?)/);
+      let amount = numMatch ? Number(numMatch[1]) : pair.defaultSend;
+      if (/тыс|к\b|k\b/.test(low) && amount < 1000) {
+        amount = amount * 1000;
+      }
+
+      // Check if user specified receive amount explicitly (e.g. "получить 45 000 бат")
+      if (/получить\s*\d+|надо\s*\d+\s*(бат|thb|usdt)/.test(low)) {
+        isReceiveTarget = true;
+      }
+
+      // Extract Telegram handle
+      const tgMatch = text.match(/@[a-zA-Z0-9_]{3,}/);
+      if (tgMatch) {
+        appState.draft.telegram = tgMatch[0];
+      }
+
+      // Extract Bank or City
+      if (/kasikorn|касикорн|kbank/.test(low)) appState.draft.thaiBankName = `Kasikornbank (KBank)`;
+      else if (/bangkok/.test(low)) appState.draft.thaiBankName = `Bangkok Bank`;
+      else if (/scb/.test(low)) appState.draft.thaiBankName = `SCB (Siam Commercial Bank)`;
+
+      if (/пхукет/.test(low)) appState.draft.cashCity = `Пхукет (Патонг / Банг Тао)`;
+      else if (/паттай/.test(low)) appState.draft.cashCity = `Паттайя (Центр / Джомтьен)`;
+      else if (/бангкок/.test(low)) appState.draft.cashCity = `Бангкок (Сукхумвит)`;
+      else if (/самуи/.test(low)) appState.draft.cashCity = `Самуи (Чавенг)`;
+
+      appState.draft.pairId = pairId;
+      appState.draft.fromMethod = fromMethod;
+      appState.draft.toMethod = toMethod;
+
+      if (isReceiveTarget) {
+        appState.draft.receiveAmount = amount;
+        appState.draft.sendAmount = computeFromReceive(amount);
+      } else {
+        appState.draft.sendAmount = amount;
+        appState.draft.receiveAmount = computeFromSend(amount);
+      }
+
+      return {
+        pair,
+        fromMethod,
+        toMethod,
+        sendAmount: appState.draft.sendAmount,
+        receiveAmount: appState.draft.receiveAmount,
+        telegram: appState.draft.telegram
+      };
+    }
+
+    function renderAiMessages() {
+      const container = document.getElementById(`ai-messages`);
+      if (!container) return;
+      container.innerHTML = appState.aiMessages.map((msg, idx) => {
+        if (msg.role === `user`) {
+          return `
+            <div class="ai-msg ai-msg-user">
+              <div class="label">Вы</div>
+              <div>${escapeHtml(msg.text)}</div>
+            </div>
+          `;
+        }
+        const toolsHtml = msg.tools && msg.tools.length
+          ? `<div class="ai-tool-trace">${msg.tools.map(t => `<span class="ai-tool-badge">tool: ${t}</span>`).join(``)}</div>`
+          : ``;
+        const actionHtml = msg.canCreateOrder
+          ? `<div class="btn-row" style="margin-top: var(--space-xs);">
+               <button type="button" class="btn btn-primary btn-compact" onclick="createOrderFromAi(${idx})">
+                 <span>Создать заявку и получить реквизиты</span>
+                 <i data-lucide="arrow-right" aria-hidden="true" width="16" height="16"></i>
+               </button>
+               <button type="button" class="btn btn-ghost btn-compact" onclick="switchInputMode('form')">Проверить в форме</button>
+             </div>`
+          : ``;
+        return `
+          <div class="ai-msg ai-msg-agent">
+            <div class="label">ИИ-агент обмена</div>
+            <div>${msg.text}</div>
+            ${actionHtml}
+            ${toolsHtml}
+          </div>
+        `;
+      }).join(``);
+      container.scrollTop = container.scrollHeight;
+      refreshIcons();
+    }
+
+    function processAiQuery(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      appState.aiMessages.push({ role: `user`, text: trimmed });
+
+      const parsed = parseAiExchangeQuery(trimmed);
+      renderCalculatorFields();
+
+      const replyText = `Параметры распознаны и синхронизированы: направление <strong>${parsed.pair.fromCurr} → ${parsed.pair.toCurr}</strong> (${parsed.pair.rateDisplay}), оплата: <strong>${METHODS[parsed.fromMethod].name}</strong>, получение: <strong>${METHODS[parsed.toMethod].name}</strong>. Отдаёте <strong>${formatNumber(parsed.sendAmount, getPrecision(parsed.pair.fromCurr))} ${parsed.pair.fromCurr}</strong> → получите <strong>${formatNumber(parsed.receiveAmount, 2)} ${parsed.pair.toCurr}</strong>. Контакт Telegram: <strong>${escapeHtml(parsed.telegram)}</strong>.`;
+
+      appState.aiMessages.push({
+        role: `agent`,
+        text: replyText,
+        canCreateOrder: true,
+        tools: [`parse_intent`, `calc_exchange_rate`, `sync_form_draft`]
+      });
+
+      renderAiMessages();
+      savePersistedState();
+    }
+
+    function handleAiSubmit(ev) {
+      ev.preventDefault();
+      const inp = document.getElementById(`input-ai-query`);
+      if (!inp) return;
+      const val = inp.value;
+      if (!val.trim()) return;
+      inp.value = ``;
+      processAiQuery(val);
+    }
+
+    function sendAiPreset(text) {
+      processAiQuery(text);
+    }
+
+    function createOrderFromAi(msgIndex) {
+      const order = createOrder(`ИИ-помощник`);
+      if (order) {
+        if (typeof msgIndex === `number` && appState.aiMessages[msgIndex]) {
+          appState.aiMessages[msgIndex].canCreateOrder = false;
+        }
+        appState.aiMessages.push({
+          role: `agent`,
+          text: `Заявка <strong>${order.id}</strong> создана и отправлена в CRM оператора и Telegram-бот ${escapeHtml(order.telegram)}. Перейдите к блоку «Отслеживание заявки» справа — реквизиты уже формируются.`,
+          tools: [`create_crm_order`, `notify_telegram_bot`]
+        });
+        renderAiMessages();
+        savePersistedState();
+      }
+    }
+
+    /* ---------------- Session Reset (2-step inline) ---------------- */
+    function handleResetPortal(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Нажмите ещё раз для сброса`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Сбросить сессию`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Сбросить сессию`;
+
+      appState = {
+        inputMode: `form`,
+        draft: {
+          pairId: `RUB_THB`,
+          sendAmount: 100000,
+          receiveAmount: 34965.03,
+          fromMethod: `sbp`,
+          toMethod: `thai_bank`,
+          thaiBankName: `Kasikornbank (KBank)`,
+          thaiAccountNumber: `084-2-91542-0`,
+          thaiAccountHolder: `ALEKSEI IVANOV`,
+          promptpayId: ``,
+          cashCity: `Пхукет (Патонг / Банг Тао)`,
+          cashMode: `В офисе сервиса`,
+          walletAddress: ``,
+          telegram: `@alex_bkk`,
+          comment: ``
+        },
+        aiMessages: [
+          {
+            role: `agent`,
+            text: `Сессия сброшена. Опишите новую задачу обмена или воспользуйтесь формой расчёта.`,
+            tools: [`reset_context`]
+          }
+        ],
+        activeOrder: null,
+        history: []
+      };
+
+      switchInputMode(`form`);
+      renderCalculatorFields();
+      renderOrderTracker();
+      renderHistoryTable();
+      renderAiMessages();
+      savePersistedState();
+    }
+
+    /* ---------------- Initialization ---------------- */
+    async function initApp() {
+      const saved = await loadPersistedState();
+      if (saved && saved.draft && saved.draft.pairId && PAIRS[saved.draft.pairId]) {
+        appState = saved;
+      }
+      switchInputMode(appState.inputMode || `form`);
+      renderCalculatorFields();
+      renderOrderTracker();
+      renderHistoryTable();
+      renderAiMessages();
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
